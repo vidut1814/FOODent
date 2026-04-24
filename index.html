@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Bites - Food Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2E3440;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .location {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            padding: 10px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab.active {
+            color: #FF6B35;
+            border-bottom-color: #FF6B35;
+        }
+
+        .content {
+            padding: 20px;
+            height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 15px;
+        }
+
+        .vendor-card, .menu-item, .cart-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .vendor-card:hover, .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .vendor-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .vendor-emoji {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+
+        .vendor-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .vendor-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .menu-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-emoji {
+            font-size: 35px;
+            margin-right: 15px;
+        }
+
+        .menu-info h4 {
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .menu-time {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF6B35;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(255,107,53,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28A745, #20C997);
+        }
+
+        .cart-total {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .tracking-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .tracking-step {
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideIn 0.5s forwards;
+        }
+
+        .tracking-step.active {
+            background: linear-gradient(135deg, #28A745, #20C997);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+
+        .cart-count {
+            background: #FF6B35;
+            color: white;
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🍕 Quick Bites</div>
+            <div class="location">📍 Bhopal • 1.2 km away</div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showTab('home')">🏠 Home</div>
+            <div class="nav-tab" onclick="showTab('cart')">🛒 Cart <span id="cartCount" class="cart-count hidden">0</span></div>
+        </div>
+
+        <!-- HOME TAB -->
+        <div id="home" class="content">
+            <h2 class="section-title">Nearby Vendors</h2>
+            
+            <div class="vendor-card" onclick="showMenu()">
+                <div class="vendor-row">
+                    <div class="vendor-emoji">🥟</div>
+                    <div class="vendor-info">
+                        <h3>Moms Kitchen</h3>
+                        <div class="vendor-meta">
+                            <span>⭐ 4.8</span>
+                            <span>0.8 km</span>
+                            <span>12 mins</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); showMenu()">View Menu</button>
+            </div>
+
+            <div class="vendor-card" onclick="showMenu()">
+                <div class="vendor-row">
+                    <div class="vendor-emoji">🍚</div>
+                    <div class="vendor-info">
+                        <h3>Idli House</h3>
+                        <div class="vendor-meta">
+                            <span>⭐ 4.5</span>
+                            <span>0.8 km</span>
+                            <span>20 mins</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); showMenu()">View Menu</button>
+            </div>
+        </div>
+
+        <!-- MENU TAB -->
+        <div id="menu" class="content hidden">
+            <h2 class="section-title">🍛 Today's Specials</h2>
+            
+            <div class="menu-item" onclick="addToCart(1)">
+                <div class="menu-row">
+                    <div class="menu-left">
+                        <div class="menu-emoji">🥟</div>
+                        <div class="menu-info">
+                            <h4>Samosa (2 pcs)</h4>
+                            <div class="menu-time">Ready in 5 mins</div>
+                        </div>
+                    </div>
+                    <div class="price">₹25</div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); addToCart(1)">Add to Cart</button>
+            </div>
+
+            <div class="menu-item" onclick="addToCart(2)">
+                <div class="menu-row">
+                    <div class="menu-left">
+                        <div class="menu-emoji">🍚</div>
+                        <div class="menu-info">
+                            <h4>Idli (4 pcs)</h4>
+                            <div class="menu-time">Ready in 5 mins</div>
+                        </div>
+                    </div>
+                    <div class="price">₹40</div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); addToCart(2)">Add to Cart</button>
+            </div>
+
+            <div class="menu-item" onclick="addToCart(3)">
+                <div class="menu-row">
+                    <div class="menu-left">
+                        <div class="menu-emoji">🥙</div>
+                        <div class="menu-info">
+                            <h4>Kachori (2 pcs)</h4>
+                            <div class="menu-time">Ready in 6 mins</div>
+                        </div>
+                    </div>
+                    <div class="price">₹30</div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); addToCart(3)">Add to Cart</button>
+            </div>
+
+            <div class="menu-item" onclick="addToCart(4)">
+                <div class="menu-row">
+                    <div class="menu-left">
+                        <div class="menu-emoji">🍛</div>
+                        <div class="menu-info">
+                            <h4>Dal Rice</h4>
+                            <div class="menu-time">Ready in 10 mins</div>
+                        </div>
+                    </div>
+                    <div class="price">₹60</div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); addToCart(4)">Add to Cart</button>
+            </div>
+
+            <div class="menu-item" onclick="addToCart(5)">
+                <div class="menu-row">
+                    <div class="menu-left">
+                        <div class="menu-emoji">🥙</div>
+                        <div class="menu-info">
+                            <h4>Chhole Bhature</h4>
+                            <div class="menu-time">Ready in 10 mins</div>
+                        </div>
+                    </div>
+                    <div class="price">₹80</div>
+                </div>
+                <button class="btn" onclick="event.stopPropagation(); addToCart(5)">Add to Cart</button>
+            </div>
+
+            <button class="btn" onclick="showTab('cart')" style="margin-top: 20px;">
+                🛒 View Cart & Checkout
+            </button>
+        </div>
+
+        <!-- CART TAB -->
+        <div id="cart" class="content hidden">
+            <h2 class="section-title">🛒 Your Cart</h2>
+            <div id="cartItems"></div>
+            <div id="cartTotal" class="cart-total hidden">
+                <div class="total-row">
+                    <span>Total:</span>
+                    <span id="totalAmount">₹0</span>
+                </div>
+                <button class="btn btn-success" onclick="placeOrder()">✅ Place Order</button>
+            </div>
+            <div id="emptyCart" class="empty-state">
+                <div style="font-size: 48px; margin-bottom: 20px;">🛒</div>
+                <h3>Your cart is empty</h3>
+                <p>Add some delicious items to get started!</p>
+                <button class="btn" onclick="showMenu()">Browse Menu</button>
+            </div>
+        </div>
+
+        <!-- TRACKING SCREEN -->
+        <div id="tracking" class="content hidden">
+            <h2 class="section-title" style="text-align: center;">📦 Order #<span id="orderId"></span></h2>
+            <div class="tracking-container">
+                <div class="tracking-step active" style="animation-delay: 0s;">👨‍🍳 Cooking...</div>
+                <div class="tracking-step" style="animation-delay: 1s;">✅ Ready for pickup</div>
+                <div class="tracking-step" style="animation-delay: 2s;">🚚 Out for delivery</div>
+                <div class="tracking-step" style="animation-delay: 3s;">✅ Delivered!</div>
+            </div>
+            <button class="btn" onclick="restartApp()" style="margin-top: 30px;">New Order</button>
+        </div>
+    </div>
+</body>
+
+<script>
+    // Data
+    const menuItems = {
+        1: { name: 'Samosa (2 pcs)', price: 25, emoji: '🥟' },
+        2: { name: 'Idli (4 pcs)', price: 40, emoji: '🍚' },
+        3: { name: 'Kachori (2 pcs)', price: 30, emoji: '🥙' },
+        4: { name: 'Dal Rice', price: 60, emoji: '🍛' },
+        5: { name: 'Chhole Bhature', price: 80, emoji: '🥙' }
+    };
+
+    let cart = [];
+
+    // Navigation
+    function showTab(tab) {
+        // Hide all content
+        document.querySelectorAll('.content').forEach(el => el.classList.add('hidden'));
+        
+        // Reset nav tabs
+        document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+        
+        if (tab === 'home') {
+            document.getElementById('home').classList.remove('hidden');
+            document.querySelector('.nav-tab:nth-child(1)').classList.add('active');
+        } else if (tab === 'cart') {
+            document.getElementById('cart').classList.remove('hidden');
+            document.querySelector('.nav-tab:nth-child(2)').classList.add('active');
+            updateCartDisplay();
+        }
+    }
+
+    function showMenu() {
+        document.getElementById('menu').classList.remove('hidden');
+        document.getElementById('home').classList.add('hidden');
+    }
+
+    // Cart Functions
+    function addToCart(id) {
+        const item = menuItems[id];
+        cart.push(item);
+        updateCartCount();
+        alert(`✅ ${item.name} added to cart!`);
+    }
+
+    function updateCartCount() {
+        const count = cart.length;
+        const countEl = document.getElementById('cartCount');
+        if (count > 0) {
+            countEl.textContent = count;
+            countEl.classList.remove('hidden');
+        } else {
+            countEl.classList.add('hidden');
+        }
+    }
+
+    function updateCartDisplay() {
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const emptyCartEl = document.getElementById('emptyCart');
+
+        if (cart.length === 0) {
+            cartItemsEl.innerHTML = '';
+            cartTotalEl.classList.add('hidden');
+            emptyCartEl.classList.remove('hidden');
+            return;
+        }
+
+        emptyCartEl.classList.add('hidden');
+        cartTotalEl.classList.remove('hidden');
+
+        cartItemsEl.innerHTML = cart.map((item, index) => `
+            <div class="cart-item">
+                <div style="display: flex; align-items: center;">
+                    <span style="font-size: 32px; margin-right: 15px;">${item.emoji}</span>
+                    <div>
+                        <div style="font-weight: bold;">${item.name}</div>
+                        <div style="color: #666; font-size: 14px;">₹${item.price}</div>
+                    </div>
+                </div>
+                <button onclick="removeFromCart(${cart.indexOf(item)})" 
+                        style="background: #dc3545; padding: 8px 15px; border-radius: 20px; color: white; border: none; font-size: 12px; cursor: pointer;">
+                    Remove
+                </button>
+            </div>
+        `).join('');
+
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById('totalAmount').textContent = `₹${total}`;
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCartCount();
+        updateCartDisplay();
+    }
+
+    function placeOrder() {
+        if (cart.length === 0) return;
+        
+        const orderId = 'QB' + Math.floor(Math.random() * 10000);
+        document.getElementById('orderId').textContent = orderId;
+        
+        showTab('tracking');
+        alert(`🎉 Order #${orderId} placed successfully!\nTotal: ₹${cart.reduce((sum, item) => sum + item.price, 0)}\nEstimated time: 20 mins`);
+        
+        // Reset cart
+        cart = [];
+        updateCartCount();
+    }
+
+    function restartApp() {
+        showTab('home');
+    }
+
+    // Initialize
+    updateCartCount();
+</script>
+</html>
